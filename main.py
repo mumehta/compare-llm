@@ -1,4 +1,5 @@
 import os
+import json
 
 from openai import OpenAI
 from dotenv import load_dotenv
@@ -189,3 +190,54 @@ answers.append(answer)
 
 console.print("Ollama - mistral:7b's Answer:")
 console.print(RichMarkdown(answer))
+
+# fun time: compare which model comes first alphabetically and print its answer as the "winner"
+together = "\n\n".join(
+    f"Competitor {idx}: {model_name}\nResponse:\n{model_answer}"
+    for idx, (model_name, model_answer) in enumerate(zip(competitors, answers), start=1)
+)
+
+judge = (
+    f"You are judging a competition between {len(competitors)} competitors. "
+    "Each model has been given this question:\n"
+    f"{question}\n\n"
+    "Your job is to evaluate each response for clarity and strength of argument, "
+    "and rank them in order of best to worst. "
+    "Respond with JSON, and only JSON, with the following format:\n"
+    '{"results": ["best competitor number", "second best competitor number", '
+    '"third best competitor number", ... ]}\n\n'
+    "Here are the responses from each competitor:\n"
+    f"{together}\n\n"
+    "Now respond with the JSON with the ranked order of the competitors, nothing else. "
+    "Do not include markdown formatting or code blocks."
+)
+
+judge_messages = [{"role": "user", "content": judge}]
+
+judge_response = openai_client.chat.completions.create(
+    model="o3-mini",
+    messages=judge_messages,
+)
+
+results = judge_response.choices[0].message.content
+console.print("Judge's Ranking of Competitors:")
+console.print(RichMarkdown(results))
+
+ranked_model_names = []
+try:
+    parsed_results = json.loads(results)
+    ranked_numbers = parsed_results.get("results", [])
+
+    for competitor_number in ranked_numbers:
+        idx = int(competitor_number) - 1
+        if 0 <= idx < len(competitors):
+            ranked_model_names.append(competitors[idx])
+except (json.JSONDecodeError, ValueError, TypeError, AttributeError):
+    console.print("Could not parse judge response into ranked model names.")
+
+if ranked_model_names:
+    console.print("Ranked Model Names:")
+    console.print(json.dumps({"ranked_models": ranked_model_names}, indent=2))
+    console.print(f"Ultimate winner: {ranked_model_names[0]}")
+
+

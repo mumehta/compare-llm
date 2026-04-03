@@ -72,6 +72,41 @@ python main.py
 - Ollama is accessed at `http://localhost:11434/v1` with model `mistral:7b`.
 - `IPython.display` is imported for notebook use, but the current script prints to the terminal.
 
+## Sample Hackathon Run
+
+The following output is from a real run and shows how the app reports ranked model performance.
+
+### Question
+
+How do the themes of isolation and identity in Mary Shelley’s "Frankenstein" reflect societal concerns of the 19th century, and in what ways can these themes be seen as relevant to contemporary issues?
+
+### Judge ranking (competitor order)
+
+```json
+{"results": ["3", "4", "6", "7", "2", "1", "5", "8"]}
+```
+
+### Ranked model names
+
+```json
+{
+	"ranked_models": [
+		"gemini-2.5-flash-lite",
+		"deepseek-chat",
+		"llama-3.3-70b-versatile",
+		"minimax/minimax-m2.5:free",
+		"claude-3-haiku-20240307",
+		"gpt-4o-mini",
+		"Qwen/Qwen2.5-7B-Instruct",
+		"mistral:7b"
+	]
+}
+```
+
+### Ultimate winner
+
+`gemini-2.5-flash-lite`
+
 ## Project structure
 
 ```text
