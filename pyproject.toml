@@ -1,0 +1,13 @@
+[project]
+name = "compare-llm"
+version = "0.1.0"
+description = "Add your description here"
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = [
+    "anthropic>=0.88.0",
+    "dotenv>=0.9.9",
+    "ipython>=9.12.0",
+    "openai>=2.30.0",
+    "rich>=14.3.3",
+]
